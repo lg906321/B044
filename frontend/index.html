@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日签到系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <div class="sign-container">
+            <h1>🎮 每日签到</h1>
+            
+            <div class="user-info">
+                <label>用户ID:</label>
+                <input v-model.number="userId" type="number" min="1" @change="loadStatus">
+            </div>
+
+            <div class="calendar-header">
+                <span class="month-title">{{ currentYear }}年 {{ currentMonth }}月</span>
+            </div>
+
+            <div class="calendar">
+                <div class="weekdays">
+                    <span v-for="day in weekdays" :key="day">{{ day }}</span>
+                </div>
+                <div class="days">
+                    <div class="day empty" v-for="n in emptyDays" :key="'empty-' + n"></div>
+                    <div 
+                        class="day" 
+                        :class="getDayClass(day)"
+                        v-for="day in daysInMonth" 
+                        :key="day"
+                    >
+                        {{ day }}
+                        <span v-if="isSigned(day)" class="sign-mark">✓</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sign-stats">
+                <p>本月已签到: <strong>{{ signDays.length }}</strong> 天</p>
+                <p>今日状态: <strong :class="todaySigned ? 'signed' : 'not-signed'">
+                    {{ todaySigned ? '已签到' : '未签到' }}
+                </strong></p>
+            </div>
+
+            <button 
+                class="sign-btn" 
+                :class="{ disabled: todaySigned }"
+                @click="doCheckIn"
+                :disabled="todaySigned"
+            >
+                {{ todaySigned ? '今日已签到' : '立即签到' }}
+            </button>
+
+            <div v-if="message" class="message" :class="messageType">
+                {{ message }}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
